@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GreenSafai — Training</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#7ad29f; --glass:rgba(255,255,255,0.04);
+      --ff-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{margin:0;font-family:var(--ff-sans);background:linear-gradient(180deg,#071025 0%, #071827 60%);color:#e6eef3}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:900px;margin:0 auto;padding:0 1.25rem}
+
+    header{position:sticky;top:0;z-index:50;background:rgba(8,14,20,.6);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.05)}
+    .nav-wrap{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
+    .brand{display:flex;align-items:center;gap:.7rem;font-weight:700}
+    .logo{background-image:url("Greenlogo.png");width:40px;height:40px;background-size:cover;border-radius:50%}
+    .nav-links{display:flex;gap:.7rem}
+    .nav-links a{padding:.5rem .7rem;border-radius:8px;font-size:.95rem;color:var(--muted)}
+    .nav-links a.active,.nav-links a:hover{background:var(--glass);color:#fff}
+    .cta{background:linear-gradient(90deg,var(--accent),#3fd1b7);padding:.4rem .8rem;border-radius:10px;color:#022;font-weight:700;cursor:pointer}
+
+
+    main{padding:2rem 0}
+
+    .quiz-card{background:var(--card);padding:1.5rem;border-radius:12px;margin-bottom:2rem}
+    .quiz-card h2{margin-top:0}
+    .question{margin-bottom:1rem}
+    .options button{display:block;width:100%;margin:.4rem 0;padding:.6rem;border:none;border-radius:8px;background:var(--glass);color:#fff;cursor:pointer}
+    .options button:hover{background:rgba(255,255,255,0.1)}
+    .result{margin-top:1rem;font-weight:700}
+
+    .tips{background:var(--card);padding:1.5rem;border-radius:12px}
+    .tips h3{margin-top:0}
+    .tip{margin:.6rem 0;padding:.6rem;background:var(--glass);border-radius:8px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav-wrap">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div>GreenSafai</div>
+        <div style="font-size:.8rem;color:var(--muted)">Training</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-links">
+        <a href="home.html">Home</a>
+        <a href="pickup.html">Pickups</a>
+        <a href="training.html" class="active">Training</a>
+        <a href="shop.html">Shop</a>
+        <a href="profile.html">Profile</a>
+      </div>
+      <button class="cta" onclick="logout()">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Quiz Section -->
+  <div class="quiz-card">
+    <h2>Quick Eco Quiz</h2>
+    <div class="question" id="question">कचरे को सबसे पहले कैसे संभालना चाहिए?</div>
+    <div class="options">
+      <button onclick="checkAnswer(0)">A) सीधे कूड़ेदान में फेंकना</button>
+      <button onclick="checkAnswer(1)">B) सूखा और गीला अलग करना</button>
+      <button onclick="checkAnswer(2)">C) जलाकर नष्ट करना</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <!-- Eco Tips Section -->
+  <div class="tips">
+    <h3>Eco Tips 🌱</h3>
+    <div class="tip">♻️ हमेशा सूखा और गीला कचरा अलग-अलग रखें।</div>
+    <div class="tip">🌿 भोजन के कचरे से कम्पोस्ट बनाएं।</div>
+    <div class="tip">🚯 प्लास्टिक बैग्स की बजाय कपड़े के थैले इस्तेमाल करें।</div>
+  </div>
+</main>
+
+<script>
+  let answered = false;
+
+  function checkAnswer(choice){
+    if(answered) return;
+    answered = true;
+    let result = document.getElementById("result");
+    if(choice === 1){
+      result.textContent = "✅ सही जवाब! कचरे को सूखा और गीला अलग करना सबसे पहला कदम है।";
+      result.style.color = "#7ad29f";
+    } else {
+      result.textContent = "❌ गलत! सही तरीका है: सूखा और गीला कचरा अलग करना।";
+      result.style.color = "tomato";
+    }
+  }
+
+  function logout(){
+    localStorage.removeItem('user');
+    alert("Logged out!");
+    window.location.href="login.html";
+  }
+</script>
+</body>
+</html>

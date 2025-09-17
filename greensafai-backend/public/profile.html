@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GreenSafai — Profile</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#7ad29f; --glass:rgba(255,255,255,0.04);
+      --ff-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:var(--ff-sans);background:linear-gradient(180deg,#071025 0%, #071827 60%);color:#e6eef3}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+    header{position:sticky;top:0;z-index:50;background:rgba(8,14,20,.6);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.05)}
+    .nav-wrap{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
+    .brand{display:flex;align-items:center;gap:.7rem;font-weight:700}
+    .logo{background-image:url("Greenlogo.png");width:40px;height:40px;background-size:cover;border-radius:50%}
+    nav{display:flex;gap:1rem;align-items:center}
+    .nav-links{display:flex;gap:.7rem}
+    .nav-links a{padding:.5rem .7rem;border-radius:8px;font-size:.95rem;color:var(--muted)}
+    .nav-links a.active,.nav-links a:hover{background:var(--glass);color:#fff}
+    .cta{background:linear-gradient(90deg,var(--accent),#3fd1b7);padding:.4rem .8rem;border-radius:10px;color:#022;font-weight:700;cursor:pointer}
+
+    main{padding:2rem 0}
+    h2{margin-top:0}
+
+    .profile-card{background:var(--card);padding:1.5rem;border-radius:14px;display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
+    .profile-card img{width:90px;height:90px;border-radius:50%;object-fit:cover}
+    .profile-info h3{margin:0;font-size:1.4rem}
+    .profile-info p{margin:.2rem 0;color:var(--muted)}
+
+    .badges{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+    .badge{background:var(--glass);padding:.6rem 1rem;border-radius:10px;font-weight:600;font-size:.9rem;color:#fff}
+
+    .history{background:var(--card);padding:1rem;border-radius:12px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:.8rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.1)}
+    th{color:var(--accent)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav-wrap">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div>GreenSafai</div>
+        <div style="font-size:.8rem;color:var(--muted)">User Profile</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-links">
+        <a href="home.html">Home</a>
+        <a href="pickup.html">Pickups</a>
+        <a href="training.html">Training</a>
+        <a href="shop.html">Shop</a>
+        <a href="profile.html" class="active">Profile</a>
+      </div>
+      <button class="cta" onclick="logout()">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <h2>My Profile</h2>
+  <div class="profile-card">
+    <img src="kartikeya.jpg" alt="User">
+    <div class="profile-info">
+      <h3 id="userName">Kartikeya Chouhan</h3>
+      <p id="userEmail">kartikeya@example.com</p>
+      <p id="userPhone">📞 +91-9876543210</p>
+    </div>
+  </div>
+
+  <h3>Achievements</h3>
+  <div class="badges">
+    <div class="badge">🌱 Eco Warrior</div>
+    <div class="badge">🚛 5 Pickups Completed</div>
+    <div class="badge">♻️ Recycling Champion</div>
+  </div>
+
+  <h3>Pickup History</h3>
+  <div class="history">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Time</th><th>Location</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>12 Sept 2025</td><td>10:00 AM</td><td>Indore, MP</td><td>✅ Completed</td></tr>
+        <tr><td>09 Sept 2025</td><td>04:30 PM</td><td>Bhopal, MP</td><td>✅ Completed</td></tr>
+        <tr><td>05 Sept 2025</td><td>09:00 AM</td><td>Ujjain, MP</td><td>❌ Cancelled</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+async function loadProfile(){
+  const token = localStorage.getItem('token');
+  if(!token){ window.location.href = '/login.html'; return; }
+  const res = await fetch('/api/profile/me', { headers: { Authorization: 'Bearer ' + token }});
+  if(!res.ok){ localStorage.removeItem('token'); window.location.href = '/login.html'; return; }
+  const { user, pickups, orders } = await res.json();
+  document.getElementById('userName').textContent = user.name;
+  document.getElementById('userEmail').textContent = user.email;
+  // fill history table
+  const tbody = document.querySelector('.history tbody') || document.querySelector('table tbody');
+  if(tbody){
+    tbody.innerHTML = pickups.map(p => `<tr><td>${p.date}</td><td>${p.time}</td><td>${p.location}</td><td>${p.status}</td></tr>`).join('');
+  }
+}
+window.addEventListener('load', loadProfile);
+</script>
+
+</body>
+</html>

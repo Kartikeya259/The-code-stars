@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GreenSafai — Eco Shop</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#7ad29f; --glass:rgba(255,255,255,0.04);
+      --ff-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{margin:0;font-family:var(--ff-sans);background:linear-gradient(180deg,#071025 0%, #071827 60%);color:#e6eef3}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+    header{position:sticky;top:0;z-index:50;background:rgba(8,14,20,.6);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.05)}
+    .nav-wrap{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
+    .brand{display:flex;align-items:center;gap:.7rem;font-weight:700}
+    .logo{background-image:url("Greenlogo.png");width:40px;height:40px;background-size:cover;border-radius:50%}
+    .nav-links{display:flex;gap:.7rem}
+    .nav-links a{padding:.5rem .7rem;border-radius:8px;font-size:.95rem;color:var(--muted)}
+    .nav-links a.active,.nav-links a:hover{background:var(--glass);color:#fff}
+    .cta{background:linear-gradient(90deg,var(--accent),#3fd1b7);padding:.4rem .8rem;border-radius:10px;color:#022;font-weight:700;cursor:pointer}
+
+    main{padding:2rem 0}
+
+    .shop-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+    .cart{cursor:pointer;position:relative}
+    .cart-count{position:absolute;top:-8px;right:-10px;background:red;color:#fff;font-size:.7rem;border-radius:50%;padding:2px 6px}
+
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+    .card{background:var(--card);padding:1rem;border-radius:12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+    .card img{width:100px;height:100px;object-fit:cover;border-radius:8px;margin-bottom:.8rem}
+    .card h3{margin:.3rem 0}
+    .price{color:var(--accent);font-weight:700;margin:.3rem 0}
+    .card button{margin-top:.5rem;background:var(--accent);border:none;padding:.5rem 1rem;border-radius:8px;color:#022;cursor:pointer;font-weight:700}
+    .card button:hover{background:#64c48d}
+
+    .cart-items{margin-top:2rem;background:var(--card);padding:1rem;border-radius:12px;display:none}
+    .cart-items h3{margin-top:0}
+    .cart-item{display:flex;justify-content:space-between;margin:.5rem 0}
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav-wrap">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div>GreenSafai</div>
+        <div style="font-size:.8rem;color:var(--muted)">Eco Shop</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-links">
+        <a href="home.html">Home</a>
+        <a href="pickup.html">Pickups</a>
+        <a href="training.html">Training</a>
+        <a href="shop.html" class="active">Shop</a>
+        <a href="profile.html">Profile</a>
+      </div>
+      <div class="cart" onclick="toggleCart()">
+        🛍 <span class="cart-count" id="cart-count">0</span>
+      </div>
+      <button class="cta" onclick="logout()">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="shop-header">
+    <h2>Eco-Friendly Products 🌱</h2>
+  </div>
+
+  <div class="products">
+    <div class="card">
+      <img src="compost-bin.jpg" alt="Compost Bin">
+      <h3>Compost Bin</h3>
+      <div class="price">₹ 500</div>
+      <button onclick="addToCart('Compost Bin',500)">Add to Cart</button>
+    </div>
+    <div class="card">
+      <img src="jute-bag.jpg" alt="Jute Bag">
+      <h3>Jute Bag</h3>
+      <div class="price">₹ 150</div>
+      <button onclick="addToCart('Jute Bag',150)">Add to Cart</button>
+    </div>
+    <div class="card">
+      <img src="steel-bottle.jpg" alt="Steel Bottle">
+      <h3>Steel Water Bottle</h3>
+      <div class="price">₹ 300</div>
+      <button onclick="addToCart('Steel Bottle',300)">Add to Cart</button>
+    </div>
+    <div class="card">
+      <img src="eco-kit.jpg" alt="Eco Kit">
+      <h3>Eco Starter Kit</h3>
+      <div class="price">₹ 750</div>
+      <button onclick="addToCart('Eco Starter Kit',750)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="cart-items" id="cart-items">
+    <h3>🛍 Your Cart</h3>
+    <div id="cart-list"></div>
+    <strong id="cart-total"></strong>
+  </div>
+</main>
+
+<script>
+let cart = [];
+
+async function loadProducts(){
+  const res = await fetch('/api/shop/products');
+  const products = await res.json();
+  const container = document.querySelector('.products');
+  container.innerHTML = '';
+  products.forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${p.image || 'placeholder.png'}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <div class="price">₹ ${p.price}</div>
+      <button onclick='addToCart("${p._id}", "${p.name}", ${p.price})'>Add to Cart</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function addToCart(id, name, price){
+  cart.push({ productId:id, name, price, qty:1 });
+  updateCart();
+}
+
+function updateCart(){
+  document.getElementById("cart-count").textContent = cart.length;
+  const list = document.getElementById("cart-list");
+  list.innerHTML = '';
+  let total = 0;
+  cart.forEach(i=>{
+    total += i.price * i.qty;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `${i.name} - ₹${i.price} <button onclick='removeFromCart("${i.productId}")'>Remove</button>`;
+    list.appendChild(div);
+  });
+  document.getElementById('cart-total').textContent = 'Total: ₹' + total;
+}
+
+function removeFromCart(productId){
+  cart = cart.filter(c => c.productId !== productId);
+  updateCart();
+}
+
+async function placeOrder(){
+  const token = localStorage.getItem('token');
+  if(!token) { alert('Login first'); return; }
+  if(cart.length===0) { alert('Cart empty'); return; }
+  const products = cart.map(c => ({ productId: c.productId, qty: c.qty }));
+  const total = cart.reduce((s,c) => s + c.price*c.qty, 0);
+  const res = await fetch('/api/shop/order', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ products, total })
+  });
+  const data = await res.json();
+  if(!res.ok){ alert(data.error || 'Order failed'); return; }
+  alert('Order placed!');
+  cart = []; updateCart();
+}
+
+document.addEventListener('DOMContentLoaded', loadProducts);
+</script>
+
+</body>
+</html>
